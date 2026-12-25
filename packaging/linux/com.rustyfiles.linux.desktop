@@ -1,17 +1,17 @@
 [Desktop Entry]
 Type=Application
-Name=rustyfiles
+Name=Cão Pirento Files
 GenericName=File Manager
 GenericName[pt_BR]=Gerenciador de arquivos
 Comment=Browse and manage your files
 Comment[pt_BR]=Navegue e gerencie seus arquivos
-Exec=rustyfiles %U
+Exec=caopirento-files %U
 Icon=com.rustyfiles.linux
 Terminal=false
 Categories=System;FileTools;FileManager;
 MimeType=inode/directory;
-Keywords=folder;files;explorer;browser;manager;
-Keywords[pt_BR]=pasta;arquivos;explorador;gerenciador;
+Keywords=folder;files;explorer;browser;manager;rustyfiles;caopirento;
+Keywords[pt_BR]=pasta;arquivos;explorador;gerenciador;cão;pirento;
 StartupNotify=true
-# The window's Wayland app_id / X11 class (rf-app/src/linux_stubs.rs, installer::APP_ID), so the dock shows this icon.
+# The file keeps rustyfiles' id: it is the window's Wayland app_id / X11 class (rf-app/src/linux_stubs.rs, installer::APP_ID), so the dock shows this icon.
 StartupWMClass=com.rustyfiles.linux
