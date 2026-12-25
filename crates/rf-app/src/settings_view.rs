@@ -6856,6 +6856,14 @@ const RELEASES_URL: &str = "https://github.com/gelenmedya/rustyfiles/releases";
 
 /// The About page's top: the logo beside the name (the brand wordmark, as on rustyfiles.com and the speed test card), drawn once per
 /// theme at twice its size so it stays sharp up to 200 % scaling.
+// On Linux this fork is Cão Pirento Files (i18n::DISPLAY_NAME), and the wordmark is a picture of the word rustyfiles: the name
+// is written out instead.
+#[cfg(target_os = "linux")]
+fn about_wordmark(_p: &Palette) -> AnyElement {
+    div().px_1().pt_2().pb_3().text_size(px(30.)).font_weight(FontWeight::BOLD).child(crate::i18n::DISPLAY_NAME).into_any_element()
+}
+
+#[cfg(not(target_os = "linux"))]
 fn about_wordmark(p: &Palette) -> AnyElement {
     use std::sync::{Arc, Mutex};
     static DRAWN: Mutex<[Option<Arc<gpui_kit::RenderImage>>; 2]> = Mutex::new([None, None]);
@@ -6913,9 +6921,9 @@ fn about(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
         card(
             p,
             L::FolderOpen,
-            "rustyfiles",
+            crate::i18n::DISPLAY_NAME,
             Some(&version),
-            button("copy-ver", p, t!("Kopyala"), move |_, cx| cx.write_to_clipboard(ClipboardItem::new_string(format!("rustyfiles {ver}")))),
+            button("copy-ver", p, t!("Kopyala"), move |_, cx| cx.write_to_clipboard(ClipboardItem::new_string(format!("{} {ver}", crate::i18n::DISPLAY_NAME)))),
         ),
         update_card(p, &s),
         section(p, "GitHub"),
