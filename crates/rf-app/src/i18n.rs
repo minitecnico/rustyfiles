@@ -350,8 +350,67 @@ fn lookup(key: &str) -> Option<&'static str> {
     }
 }
 
+/// The program's name in the interface. On Linux this fork is Cão Pirento Files (its Fedora package, caopirento-files):
+/// every text that says rustyfiles says this instead. Windows keeps rustyfiles, so the shared code stays as upstream's.
+#[cfg(target_os = "linux")]
+pub const DISPLAY_NAME: &str = "Cão Pirento Files";
+#[cfg(not(target_os = "linux"))]
+pub const DISPLAY_NAME: &str = "rustyfiles";
+
+/// `s` with the word rustyfiles as [`DISPLAY_NAME`], leaving it inside links, file and folder names, ids and other words
+/// ("github.com/gelenmedya/rustyfiles", "rustyfiles.com", "rustyfiles-bookmarks.html", "rustyfiles::ZoomIn").
+pub fn with_display_name(s: &str) -> String {
+    const WORD: &str = "rustyfiles";
+    let joins = |c: char| c.is_alphanumeric() || matches!(c, '/' | '\\' | '-' | '_' | '@' | ':' | '.');
+    let mut out = String::with_capacity(s.len() + 8);
+    let mut rest = s;
+    while let Some(at) = rest.find(WORD) {
+        let (before, after) = (&rest[..at], &rest[at + WORD.len()..]);
+        let prev = out.chars().last().filter(|_| before.is_empty()).or_else(|| before.chars().last());
+        let mut next = after.chars();
+        let next_joins = match next.next() {
+            // a full stop ends the word unless a letter follows it (a domain or a file extension)
+            Some('.') => next.next().is_some_and(|c| c.is_alphanumeric()),
+            Some(c) => joins(c),
+            None => false,
+        };
+        out.push_str(before);
+        out.push_str(if prev.is_some_and(joins) || next_joins { WORD } else { DISPLAY_NAME });
+        rest = after;
+    }
+    out.push_str(rest);
+    out
+}
+
+/// [`with_display_name`] for the `&'static str` the translation functions hand out: each text is renamed once and kept.
+#[cfg(target_os = "linux")]
+fn branded(s: &'static str) -> &'static str {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock};
+    if !s.contains("rustyfiles") {
+        return s;
+    }
+    static DONE: OnceLock<Mutex<HashMap<&'static str, &'static str>>> = OnceLock::new();
+    let mut done = DONE.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
+    done.entry(s).or_insert_with(|| Box::leak(with_display_name(s).into_boxed_str()))
+}
+
+#[cfg(not(target_os = "linux"))]
+fn branded(s: &'static str) -> &'static str {
+    s
+}
+
+/// [`branded`] for a text made at run time.
+fn branded_string(s: String) -> String {
+    if cfg!(target_os = "linux") && s.contains("rustyfiles") { with_display_name(&s) } else { s }
+}
+
 /// Translates a Turkish literal. Missing entries fall back to English, then to the Turkish text.
 pub fn t(tr: &'static str) -> &'static str {
+    branded(t_plain(tr))
+}
+
+fn t_plain(tr: &'static str) -> &'static str {
     if is_tr() {
         return tr;
     }
@@ -368,6 +427,10 @@ pub fn t(tr: &'static str) -> &'static str {
 /// words translated on their own and the key as it is, instead of the Turkish text (issue 415: Undo and Redo's buttons said
 /// "Geri al" in Polish).
 pub fn t_tip(tr: &'static str) -> String {
+    branded_string(t_tip_plain(tr))
+}
+
+fn t_tip_plain(tr: &'static str) -> String {
     if is_tr() {
         return tr.to_string();
     }
@@ -383,6 +446,10 @@ pub fn t_tip(tr: &'static str) -> String {
 /// Inline pair for the rare Turkish word that needs two different English translations
 /// (e.g. "Açık" = "Light" theme vs "On" toggle). Other languages key it by the English text.
 pub fn tx(tr: &'static str, en: &'static str) -> &'static str {
+    branded(tx_plain(tr, en))
+}
+
+fn tx_plain(tr: &'static str, en: &'static str) -> &'static str {
     match active() {
         Lang::Tr | Lang::System => tr,
         Lang::En => en,
@@ -400,6 +467,10 @@ fn coded(s: &str) -> Option<(&str, &str)> {
 }
 
 pub fn td(s: &str) -> String {
+    branded_string(td_plain(s))
+}
+
+fn td_plain(s: &str) -> String {
     if is_tr() {
         return s.to_string();
     }
@@ -469,6 +540,19 @@ macro_rules! t {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_name_is_replaced_only_where_it_is_a_word() {
+        let n = DISPLAY_NAME;
+        assert_eq!(with_display_name("rustyfiles'ı aç"), format!("{n}'ı aç"));
+        assert_eq!(with_display_name("Restart rustyfiles."), format!("Restart {n}."));
+        assert_eq!(with_display_name("rustyfiles, in the background"), format!("{n}, in the background"));
+        assert_eq!(with_display_name("\"rustyfiles\" (x)"), format!("\"{n}\" (x)"));
+        for kept in ["https://github.com/gelenmedya/rustyfiles", "rustyfiles.com", "rustyfiles-bookmarks.html", "rustyfiles::ZoomIn",
+            "%APPDATA%\\rustyfiles", "rustyfiles_dialog.dll", "rustyfilesx", "~/.config/rustyfiles/settings.toml", "RUSTYFILES_CONFIG_DIR"] {
+            assert_eq!(with_display_name(kept), kept);
+        }
+    }
 
     #[test]
     fn en_keys_unique_and_nonempty() {
