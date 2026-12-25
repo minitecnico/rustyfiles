@@ -102,3 +102,21 @@ jobs:
           shared-key: linux-app
       - name: Check rf-app
         run: cargo check --locked -p rf-app --target x86_64-unknown-linux-gnu
+
+  # The same on Fedora, with its dnf packages (scripts/fedora/install-deps.sh lists them) and its own Rust, so the RPM in
+  # packaging/fedora keeps building. For information only, like the job above.
+  check-linux-fedora:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    continue-on-error: true
+    steps:
+      - name: Build dependencies
+        run: |
+          dnf install -y gcc gcc-c++ make pkgconf-pkg-config git cargo rust \
+            libxcb-devel libxkbcommon-devel libxkbcommon-x11-devel wayland-devel freetype-devel fontconfig-devel \
+            desktop-file-utils
+      - uses: actions/checkout@v4
+      - name: Check rf-app
+        run: cargo check --locked -p rf-app
+      - name: Check the desktop entries
+        run: desktop-file-validate packaging/linux/*.desktop
