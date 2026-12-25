@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=DirectLook
+Comment=Quick look at a file
+Comment[pt_BR]=Visualização rápida de um arquivo
+Exec=directlook %f
+Icon=com.rustyfiles.directlook
+Terminal=false
+NoDisplay=true
+Categories=Graphics;Viewer;
+StartupNotify=true
+# The window's app_id (rf-app/src/look/mod.rs).
+StartupWMClass=com.rustyfiles.directlook
