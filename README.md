@@ -481,7 +481,7 @@ scoop install rustyfiles/rustyfiles
 **Portable or ARM64:** a portable zip and an ARM64 installer (`rustyfiles-win-arm64-Setup.exe`) are
 on the [Releases](https://github.com/gelenmedya/rustyfiles/releases) page. Windows 11 is required
 (Windows 10 is untested). A Linux port is in progress on main; there is no Linux download yet.
-On Fedora you can build it and make an RPM yourself: see [docs/linux-fedora.md](docs/linux-fedora.md).
+On Fedora this fork builds as **Cão Pirento Files** (`caopirento-files`), an RPM you make yourself: see [docs/linux-fedora.md](docs/linux-fedora.md).
 
 **Folders and <kbd>Win</kbd>+<kbd>E</kbd> in rustyfiles:** turn on Settings › Advanced › Set as
 default file manager. You can turn it off any time.

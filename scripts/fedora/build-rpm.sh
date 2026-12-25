@@ -1,5 +1,5 @@
 #!/bin/sh
-# Makes rustyfiles RPMs from this checkout: the source tarball (git archive of HEAD), a tarball of a cargo cache holding every
+# Makes the Cão Pirento Files (caopirento-files) RPMs from this checkout: the source tarball (git archive of HEAD), a tarball of a cargo cache holding every
 # crate in Cargo.lock (so the RPM builds offline), then rpmbuild. The RPMs end up in dist/fedora/.
 # Usage: scripts/fedora/build-rpm.sh [--srpm-only | --prebuilt]
 #   --prebuilt  packages the programs already in target/release (from `cargo build --release -p rf-app --bin rustyfiles
@@ -31,7 +31,7 @@ cd "$root"
 # "1.3.1-beta.1" in Cargo.toml -> "1.3.1~beta.1" (RPM versions cannot hold "-", and "~" sorts before the final release).
 cargo_version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
 version=$(printf '%s' "$cargo_version" | tr '-' '~')
-name=rustyfiles
+name=caopirento-files
 out="$root/dist/fedora"
 # On disk, not in /tmp: Fedora mounts /tmp as tmpfs (in RAM, half of it), and a release build of the app takes about 7 GB
 # ("No space left on device" halfway through rpmbuild on a 8 GB machine).
@@ -90,7 +90,7 @@ rpmbuild "$mode" \
     --define "_smp_ncpus_max ${RF_JOBS:-2}" \
     --define "rf_target_dir $target_dir" \
     --define "rf_prebuilt $prebuilt" \
-    packaging/fedora/rustyfiles.spec
+    packaging/fedora/caopirento-files.spec
 
 find "$work/rpmbuild/RPMS" "$work/rpmbuild/SRPMS" -name '*.rpm' -exec cp {} "$out/" \; 2>/dev/null || true
 echo "== done:"

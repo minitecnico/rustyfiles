@@ -1,4 +1,5 @@
-# rustyfiles for Fedora. Build it with scripts/fedora/build-rpm.sh, which makes the two sources below from the checkout
+# Cão Pirento Files for Fedora (a fork of rustyfiles, github.com/gelenmedya/rustyfiles, MIT).
+# Build it with scripts/fedora/build-rpm.sh, which makes the two sources below from the checkout
 # (the code, and a cargo cache with every crate from Cargo.lock, so %build needs no network: mock and COPR build offline).
 
 # The release profile already strips the binaries (strip = true in Cargo.toml), so there is no debug info to split out.
@@ -7,12 +8,12 @@
 # The version comes from Cargo.toml through build-rpm.sh ("1.3.1-beta.1" becomes "1.3.1~beta.1", which RPM sorts before 1.3.1).
 %{!?rf_version: %global rf_version 0}
 
-Name:           rustyfiles
+Name:           caopirento-files
 Version:        %{rf_version}
 Release:        1%{?dist}
-Summary:        Fast file manager written in Rust with GPUI
+Summary:        Cão Pirento Files, a fast file manager (fork of rustyfiles)
 License:        MIT
-URL:            https://github.com/gelenmedya/rustyfiles
+URL:            https://github.com/minitecnico/rustyfiles
 Source0:        %{name}-%{version}.tar.gz
 Source1:        %{name}-%{version}-vendor.tar.xz
 
@@ -38,7 +39,8 @@ Recommends:     xdg-utils
 Recommends:     libnotify
 
 %description
-rustyfiles is a file manager with tabs, a preview pane (DirectLook), archives,
+Cão Pirento Files is a fork of rustyfiles (https://github.com/gelenmedya/rustyfiles)
+packaged for Fedora. It is a file manager with tabs, a preview pane (DirectLook), archives,
 a converter and a media player, built in Rust on GPUI. The Linux port is a work
 in progress: features that only exist on Windows are not available.
 
@@ -64,8 +66,12 @@ cargo build --release --locked --offline -j %{_smp_build_ncpus} -p rf-app --bin 
 
 %install
 target="%{?rf_target_dir}%{!?rf_target_dir:$PWD/target}"
-install -Dm0755 "$target/release/rustyfiles" %{buildroot}%{_bindir}/rustyfiles
-install -Dm0755 "$target/release/directlook" %{buildroot}%{_bindir}/directlook
+# Both programs in their own folder, with only the command in /usr/bin: the app starts DirectLook from the file named
+# "directlook" next to its own executable (rf-app/src/look/ipc.rs, exe()), and current_exe() follows the symlink there.
+install -Dm0755 "$target/release/rustyfiles" %{buildroot}%{_libexecdir}/%{name}/%{name}
+install -Dm0755 "$target/release/directlook" %{buildroot}%{_libexecdir}/%{name}/directlook
+install -d %{buildroot}%{_bindir}
+ln -s ../libexec/%{name}/%{name} %{buildroot}%{_bindir}/%{name}
 
 install -Dm0644 crates/rf-app/assets/rustyfiles.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/com.rustyfiles.linux.svg
 install -Dm0644 crates/rf-app/assets/rustyfiles.png %{buildroot}%{_datadir}/icons/hicolor/256x256/apps/com.rustyfiles.linux.png
@@ -81,8 +87,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.rustyfiles.direct
 %files
 %license LICENSE
 %doc README.md
-%{_bindir}/rustyfiles
-%{_bindir}/directlook
+%{_bindir}/%{name}
+%{_libexecdir}/%{name}/
 %{_datadir}/applications/com.rustyfiles.linux.desktop
 %{_datadir}/applications/com.rustyfiles.directlook.desktop
 %{_datadir}/icons/hicolor/scalable/apps/com.rustyfiles.linux.svg
@@ -91,4 +97,4 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.rustyfiles.direct
 
 %changelog
 * Fri Dec 18 2026 rustyfiles contributors - %{rf_version}-1
-- Fedora package of the Linux port
+- Fedora package of the Linux port, named Cão Pirento Files
